@@ -151,7 +151,7 @@ const bg = new Host('bg', onEvent('bg'))
 
 // Everything the window is allowed to call in the mail core.
 const METHODS = new Set([
-  'listAccounts', 'listFolders', 'listThreads', 'getThread', 'getMessage', 'setFlags', 'moveMessages', 'deleteMessages', 'undoMove',
+  'listAccounts', 'listFolders', 'listThreads', 'getThread', 'describeMessages', 'getMessage', 'setFlags', 'moveMessages', 'deleteMessages', 'undoMove',
   'send', 'searchContacts', 'importAccounts', 'importContacts', 'importPasswords', 'setPassword', 'removeAccount',
   'countThreads', 'addMailbox', 'respondInvite', 'listMessages', 'listRules', 'saveRule', 'removeRule', 'applyRules',
   'exportBundle'

@@ -281,11 +281,12 @@ viewOpts(
 
 program
   .command('read <id>')
-  .description('show one message')
+  .description('show one message, by id or by Message-ID (what Ctrl+C in the app copies)')
+  .option('-a, --account <account>', 'with a Message-ID: the copy in this account')
   .option('--html', 'print the HTML body instead of text')
   .option('--mark-read', 'also mark it read')
   .action(async (id, o) => {
-    const m = await api.getMessage(Number(id))
+    const m = await api.getMessage(api.findMessage(id, o.account))
     if (o.markRead) await api.setFlags([m.id], { seen: true })
     out(fenced(m), () =>
       [
@@ -297,8 +298,8 @@ program
     )
   })
 
-program.command('thread <id>').description('show the whole conversation a message belongs to').action(async id => {
-  const msgs = await Promise.all(api.getThread(Number(id)).map(m => api.getMessage(m.id)))
+program.command('thread <id>').description('show the whole conversation a message belongs to, by id or Message-ID').option('-a, --account <account>', 'with a Message-ID: the copy in this account').action(async (id, o) => {
+  const msgs = await Promise.all(api.getThread(api.findMessage(id, o.account)).map(m => api.getMessage(m.id)))
   out(msgs.map(fenced), () => msgs.map(m => `── #${m.id} · ${who(m.from)} · ${new Date(m.date).toLocaleString()} ──\n${m.text.trim()}`).join('\n\n'))
 })
 

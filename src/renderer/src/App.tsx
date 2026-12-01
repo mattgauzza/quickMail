@@ -5,7 +5,7 @@ import { Settings } from './Settings'
 import { SearchBox } from './Search'
 import { ThreadView } from './ThreadView'
 import { useListMotion } from './motion'
-import { type Account, type FolderRow, type Message, type Thread, Icon, IconButton, Logo, Menu, call, fileKind, longDate, shortDate, who } from './lib'
+import { type Account, type FolderRow, type Message, type Thread, Icon, IconButton, Logo, Menu, call, copiesEmail, copyEmails, fileKind, longDate, shortDate, who } from './lib'
 
 const pref = (key: string, fallback: string) => {
   try { return localStorage.getItem(`qm.${key}`) ?? fallback } catch { return fallback }
@@ -47,7 +47,7 @@ const KEYS: [keys: string, what: string][] = [
   ['s', 'Star / unstar'], ['Shift + i', 'Mark as read'], ['Shift + u', 'Mark as unread'],
   ['r', 'Reply'], ['a', 'Reply all'], ['f', 'Forward'], ['w', 'Open in a new window'], ['v', 'Reading pane on / off'],
   ['g then i', 'Go to Inbox'], ['g then s', 'Go to Starred'], ['g then t', 'Go to Sent'], ['g then d', 'Go to Drafts'],
-  ['Ctrl + z', 'Undo the last move or delete'], ['Ctrl + f', 'Find in this email (or search mail)'],
+  ['Ctrl + c', 'Copy email reference'], ['Ctrl + z', 'Undo the last move or delete'], ['Ctrl + f', 'Find in this email (or search mail)'],
   ['Ctrl + Enter', 'Send (while writing)'], ['?', 'Show this list']
 ]
 
@@ -513,6 +513,8 @@ export function App() {
         // Ctrl+F with a conversation open finds in it (the reader handles that); otherwise it searches mail.
         if (k === 'f' && !open) return void (e.preventDefault(), searchRef.current?.focus(), searchRef.current?.select())
         if (k === 'z' && !e.shiftKey && !typing(e)) return void (e.preventDefault(), undo())
+        if (copiesEmail(e) && !typing(e) && tab === 'mail' && !help && selected().length)
+          return void (e.preventDefault(), copyEmails(selected().map(t => t.id)).then(m => say(m), err => say(clean(err))))
       }
       if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || tab !== 'mail' || adding || settings) return
       if (help) return void (['Escape', '?'].includes(e.key) && setHelp(false))

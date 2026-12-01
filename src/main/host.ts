@@ -9,7 +9,7 @@ const emit = (event: string, data?: unknown) => port.postMessage({ event, data }
 
 const METHODS: Record<string, (...a: any[]) => unknown> = {
   // What the window may call (the main process checks the name against its own list first).
-  listAccounts: api.listAccounts, listFolders: api.listFolders, listThreads: api.listThreads, getThread: api.getThread,
+  listAccounts: api.listAccounts, listFolders: api.listFolders, listThreads: api.listThreads, getThread: api.getThread, describeMessages: api.describeMessages,
   getMessage: api.getMessage, setFlags: api.setFlags, moveMessages: api.moveMessages, deleteMessages: api.deleteMessages, undoMove: api.undoMove,
   // The window's Send returns once the mail is delivered; filing in Sent and the answered flag follow on their own.
   send: (d: Parameters<typeof api.send>[0]) => api.send(d, { background: true }), searchContacts: api.searchContacts, importAccounts: api.importAccounts, importContacts: api.importContacts,

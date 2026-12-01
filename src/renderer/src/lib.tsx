@@ -19,6 +19,16 @@ declare global {
 export const call = <K extends keyof Api>(method: K, ...args: Parameters<Fn<K>>): Promise<Awaited<ReturnType<Fn<K>>>> =>
   window.qm.call(method, ...args)
 
+/** Is this Ctrl+C with no text selected? (With text selected, the browser's own copy is what is wanted.) */
+export const copiesEmail = (e: KeyboardEvent, doc = document) =>
+  (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'c' && !doc.getSelection()?.toString()
+
+/** Copies text that points an agent at these messages. Returns what to tell the person. */
+export async function copyEmails(ids: number[]) {
+  await navigator.clipboard.writeText(await call('describeMessages', ids))
+  return ids.length === 1 ? 'Copied a reference to this email' : `Copied references to ${ids.length} emails`
+}
+
 export type Account = ReturnType<Api['listAccounts']>[number]
 export type FolderRow = ReturnType<Api['listFolders']>[number]
 export type Thread = ReturnType<Api['listThreads']>[number]

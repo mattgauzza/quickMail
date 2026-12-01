@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type ComposeState, replyDraft } from './Compose'
-import { type Message, type Meta, type Thread, Icon, IconButton, avatarColor, call, esc, fileKind, fileSize, longDate, shortDate, who } from './lib'
+import { type Message, type Meta, type Thread, Icon, IconButton, avatarColor, call, copiesEmail, esc, fileKind, fileSize, longDate, shortDate, who } from './lib'
 import { findCodes } from './Codes'
 
 type Att = Message['attachments'][number]
@@ -98,8 +98,8 @@ blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}a{color
           if (d?.body) new ResizeObserver(fit).observe(d.body)
           d?.addEventListener('keydown', e => {
             if (e.ctrlKey || e.metaKey || e.altKey) {
-              // Leave copy, select-all and friends alone; find and undo belong to the app.
-              if (!e.altKey && /^[fz]$/i.test(e.key)) (e.preventDefault(), window.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey })))
+              // Leave select-all, copying selected text and friends alone; find, undo and copying the email belong to the app.
+              if (!e.altKey && (/^[fz]$/i.test(e.key) || copiesEmail(e, d))) (e.preventDefault(), window.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey })))
               return
             }
             window.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, shiftKey: e.shiftKey }))

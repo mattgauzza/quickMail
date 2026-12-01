@@ -235,6 +235,50 @@ export async function getMessage(id: number, inlineImages = false) {
   return { ...metaOf(r), text: r.body_text as string, html, attachments: listAttachments(id), invite }
 }
 
+/**
+ * The local id of a message, given that id or its Message-ID (angle brackets optional), optionally in one mailbox.
+ * Local ids change when a message moves to another folder; a Message-ID doesn't.
+ */
+export function findMessage(ref: string, mailbox?: string): number {
+  const s = ref.trim()
+  if (/^\d+$/.test(s)) return Number(s)
+  if (!s.includes('@')) throw new Error(`"${ref}" is not a message id`)
+  const a = mailbox ? account(mailbox) : null
+  // Several copies can exist: prefer one in a normal folder, then one already on disk.
+  const hit = get<{ id: number }>(
+    `SELECT m.id FROM messages m JOIN folders f ON f.id=m.folder_id WHERE m.message_id=? ${a ? 'AND m.account_id=?' : ''}
+     ORDER BY f.role IN ('trash', 'junk'), f.role = 'archive', m.raw = 1 DESC, m.id LIMIT 1`, `<${s.replace(/^<|>$/g, '')}>`, ...(a ? [a.id] : [])
+  )
+  if (!hit) throw new Error(`No message with Message-ID ${s}${a ? ` in ${a.email}` : ''}`)
+  return hit.id
+}
+
+/**
+ * Text that points at messages, to paste into a chat with an agent: what each one is, and the command that reads it.
+ * The sender chooses the subject, name and Message-ID, so the first two are kept to one quoted line and the Message-ID
+ * is only put in the command when it is made of characters that mean nothing to a shell inside single quotes.
+ */
+export function describeMessages(ids: number[]): string {
+  const line = (s: string, n: number) => {
+    const t = s.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').replace(/"/g, "'").trim()
+    return t.length > n ? `${t.slice(0, n - 1)}…` : t
+  }
+  const emails = emailOf()
+  return ids.flatMap(id => {
+    const r = get<any>(`${MSG} WHERE m.id=?`, id)
+    if (!r) return []
+    const m = metaOf(r, emails)
+    const bare = m.messageId.replace(/^<|>$/g, '')
+    const safe = /^\w[\w.+=@/~$!#*?{}:[\]-]*$/.test(bare) && bare.includes('@')
+    const sent = new Date(m.date).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+    const command = safe ? `qmail read '${bare}' -a ${m.account} --json` : `qmail read ${m.id} --json`
+    return [
+      `Qmail message "${line(m.subject, 150) || '(no subject)'}" from "${line(m.from.name, 80)}" <${line(m.from.address, 120)}>, ${sent}, in ${m.account} (${line(m.folder, 60)})\n` +
+      `Read it with: ${command}`
+    ]
+  }).join('\n\n')
+}
+
 /** The calendar invitation a message carries, if any. */
 async function inviteOf(id: number): Promise<Invite | null> {
   const hit = get<{ idx: number }>(

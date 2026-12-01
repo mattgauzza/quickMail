@@ -230,6 +230,7 @@ Press `?` in the app for this list.
 | `w` | Open in a new window |
 | `v` | Reading pane on / off |
 | `g` then `i` / `s` / `t` / `d` | Go to Inbox / Starred / Sent / Drafts |
+| `Ctrl+C` | Copy a reference to the email (or the ticked ones) to paste to an agent; with text selected, copies the text |
 | `Ctrl+Enter` | Send while writing |
 
 ## Command line (for agents and scripts)
@@ -244,6 +245,7 @@ qmail list --unread --json                       # inbox of every mailbox
 qmail list -a you@example.com -f sent -n 10      # one mailbox, one folder
 qmail search "invoice from:stripe has:attachment newer_than:14d" --json
 qmail read 1234 --json                           # one message: text, html, attachments
+qmail read 'CAF123@mail.example.com' --json      # the same by Message-ID, which stays valid when the mail is moved
 qmail thread 1234                                # the whole conversation
 
 qmail send --from you@example.com --to a@b.com --subject "Hi" --body "Text" --attach ./file.pdf

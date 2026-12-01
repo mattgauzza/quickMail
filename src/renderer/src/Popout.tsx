@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Compose, type ComposeState } from './Compose'
 import { ThreadView } from './ThreadView'
-import { type Account, type Message, call } from './lib'
+import { type Account, type Message, call, copiesEmail, copyEmails } from './lib'
 
 /** One conversation in a window of its own. */
 export function Popout({ id }: { id: number }) {
@@ -22,6 +22,17 @@ export function Popout({ id }: { id: number }) {
       () => window.close()
     )
   }, [id])
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (compose || !copiesEmail(e) || t?.tagName === 'INPUT') return
+      e.preventDefault()
+      copyEmails([id]).then(m => (setToast(m), setTimeout(() => setToast(''), 4000)), err => setToast(String(err?.message ?? err)))
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [id, compose])
 
   if (!thread) return null
   const act = async (kind: 'archive' | 'trash' | 'junk' | 'inbox' | 'unread') => {
@@ -44,7 +55,7 @@ export function Popout({ id }: { id: number }) {
           onClose={() => setCompose(null)} onSent={msg => (setCompose(null), setToast(msg), setTimeout(() => setToast(''), 4000))}
         />
       )}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && <div className="toast show" role="status">{toast}</div>}
     </div>
   )
 }
