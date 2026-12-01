@@ -1,6 +1,6 @@
 {
   "name": "quickmail",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "private": true,
   "description": "A fast, Gmail-style local mail client with a CLI for agents",
   "main": "out/main/index.js",
@@ -88,6 +88,12 @@
         "dmg",
         "zip"
       ],
+      "protocols": {
+        "name": "Mail link",
+        "schemes": [
+          "mailto"
+        ]
+      },
       "category": "public.app-category.productivity",
       "icon": "resources/icon.png",
       "artifactName": "Qmail-${version}-mac-${arch}.${ext}"
@@ -97,6 +103,12 @@
         "AppImage",
         "deb"
       ],
+      "protocols": {
+        "name": "Mail link",
+        "schemes": [
+          "mailto"
+        ]
+      },
       "category": "Office",
       "icon": "resources/icon.png",
       "maintainer": "Qmail contributors <quickmail@users.noreply.github.com>",

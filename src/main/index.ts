@@ -245,6 +245,15 @@ const external = (url: string) => {
   if (/^(https?|mailto):/i.test(url)) shell.openExternal(url)
 }
 
+// A mailto: link Qmail was asked to open, kept until the window is ready to write the message.
+let mailto = ''
+const takeMailto = (args: string[]) => {
+  const url = args.find(a => /^mailto:/i.test(a))
+  if (!url) return
+  mailto = url
+  win?.webContents.send('mailto')
+}
+
 /** Check for new mail everywhere, then quietly download bodies. */
 const refresh = (ref?: number | string | null) => (DEMO ? Promise.resolve() : bg.call('refresh', ref ?? null))
 
@@ -286,7 +295,11 @@ function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
-  app.on('second-instance', () => {
+  takeMailto(process.argv)
+  // macOS hands links over this way instead
+  app.on('open-url', (e, url) => (e.preventDefault(), takeMailto([url]), win?.focus()))
+  app.on('second-instance', (_e, argv) => {
+    takeMailto(argv)
     if (win?.isMinimized()) win.restore()
     win?.focus()
   })
@@ -385,6 +398,11 @@ else {
 
     nativeTheme.on('updated', () => BrowserWindow.getAllWindows().forEach(w => { try { w.setTitleBarOverlay(overlay()) } catch { /* not on macOS */ } }))
 
+    ipcMain.handle('takeMailto', () => {
+      const url = mailto
+      mailto = ''
+      return url
+    })
     ipcMain.handle('version', () => app.getVersion())
     ipcMain.handle('updateState', () => updateReady)
     ipcMain.handle('installUpdate', () => updateReady && autoUpdater.quitAndInstall())

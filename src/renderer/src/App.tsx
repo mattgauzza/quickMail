@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Compose, type ComposeState, blankDraft, replyDraft } from './Compose'
+import { mailtoDraft } from './mailto'
 import { AddMailbox } from './AddMailbox'
 import { Settings } from './Settings'
 import { SearchBox } from './Search'
@@ -464,6 +465,21 @@ export function App() {
   const star = (t: Thread) => call('setFlags', t.starred ? t.ids : [t.id], { flagged: !t.starred }).catch(e => say(clean(e)))
   const newMail = (state: ComposeState) => setCompose({ key: Date.now(), state })
   const defaultFrom = () => view.account ?? accounts?.find(a => a.signedIn)?.id ?? accounts?.[0]?.id ?? 0
+  // A mailto: link opened from a browser or another program. It waits in the main process until there is a mailbox to send from.
+  const openMailto = useRef((_url: string) => {})
+  openMailto.current = url => {
+    if (!url || (compose && !confirm('You are already writing a message. Discard it and start the one from the link?'))) return
+    setSettings(false)
+    setHelp(false)
+    newMail(mailtoDraft(url, defaultFrom()))
+  }
+  const ready = !!accounts?.length
+  useEffect(() => {
+    if (!ready) return
+    const take = () => void window.qm.invoke('takeMailto').then(url => openMailto.current(url))
+    take()
+    return window.qm.on('mailto', take)
+  }, [ready])
   const selected = () => {
     const ticked = threads.filter(t => checked.has(keyOf(t)))
     if (split && ticked.length) return ticked

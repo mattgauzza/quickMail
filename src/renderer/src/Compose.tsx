@@ -91,7 +91,7 @@ function Recipients(p: { label: string; value: string; onChange: (v: string) => 
 
 export function Compose(p: { initial: ComposeState; accounts: Account[]; onClose: () => void; onSent: (msg: string) => void }) {
   const [d, setD] = useState(p.initial)
-  const [showCc, setShowCc] = useState(!!p.initial.cc)
+  const [showCc, setShowCc] = useState(!!(p.initial.cc || p.initial.bcc))
   const [files, setFiles] = useState<FileRef[]>([])
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
